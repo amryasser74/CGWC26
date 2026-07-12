@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WC 2026 — Predictions Battle</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;600&display=swap');
+:root{
+  --pitch:#0d3320;--pitch-dark:#071a10;
+  --gold:#c9a227;--gold-light:#f0c040;
+  --green:#43a047;--blue:#1e88e5;
+  --border:rgba(255,255,255,.08);--card:rgba(255,255,255,.04);
+  --text:#e2e8f0;--dim:#94a3b8;--muted:#64748b;
+  --r:12px;--rs:7px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--pitch-dark);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(13,51,32,.9) 0%,transparent 70%),
+  repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(255,255,255,.012) 40px,rgba(255,255,255,.012) 41px),
+  repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,.012) 40px,rgba(255,255,255,.012) 41px);}
+
+/* HEADER */
+.hdr{background:linear-gradient(180deg,var(--pitch),var(--pitch-dark));border-bottom:1px solid var(--border);
+  padding:0 24px;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);}
+.hdr-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:62px;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:2px;color:var(--gold);display:flex;align-items:center;gap:10px;}
+.btn-save{background:var(--gold);color:#000;border:none;border-radius:var(--rs);padding:8px 18px;font-size:13px;
+  font-weight:700;cursor:pointer;letter-spacing:.5px;transition:background .15s,transform .1s;font-family:'Inter',sans-serif;}
+.btn-save:hover{background:var(--gold-light);transform:translateY(-1px);}
+
+/* NAV */
+.nav{background:var(--pitch-dark);border-bottom:1px solid var(--border);position:sticky;top:62px;z-index:99;}
+.nav-in{max-width:1240px;margin:0 auto;display:flex;padding:0 24px;overflow-x:auto;scrollbar-width:none;}
+.nav-in::-webkit-scrollbar{display:none;}
+.tab{padding:14px 16px;font-size:13px;font-weight:600;color:var(--dim);border:none;background:none;
+  cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:color .15s,border-color .15s;font-family:'Inter',sans-serif;}
+.tab:hover{color:var(--text);}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* MAIN */
+.main{max-width:1240px;margin:0 auto;padding:24px;}
+.panel{display:none;}.panel.on{display:block;}
+
+/* CARD */
+.card{background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:var(--r);overflow:hidden;margin-bottom:20px;}
+.card-hd{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(201,162,39,.15);color:var(--gold);font-weight:600;}
+
+/* SECTION TITLE */
+.sec{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--gold);
+  margin-bottom:18px;display:flex;align-items:center;gap:12px;}
+.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(201,162,39,.3),transparent);}
+
+/* LEADERBOARD HEROES */
+.heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px;}
+.hero{border-radius:var(--r);padding:16px 14px;text-align:center;border:1px solid;position:relative;overflow:hidden;transition:transform .2s;}
+.hero:hover{transform:translateY(-2px);}
+.hero-rank{font-family:'Bebas Neue',sans-serif;font-size:42px;opacity:.12;position:absolute;top:4px;right:8px;line-height:1;}
+.hero-lbl{font-size:10px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:1px;}
+.hero-name{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1.5px;}
+.hero-pts{font-size:34px;font-weight:700;line-height:1.1;margin:4px 0 2px;}
+.hero-extra{margin-top:9px;font-size:11px;color:var(--dim);line-height:1.7;text-align:left;}
+.hero-extra strong{color:var(--text);}
+
+/* BREAKDOWN */
+.bk-tbl{width:100%;border-collapse:collapse;}
+.bk-tbl th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);
+  padding:9px 12px;text-align:left;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border);white-space:nowrap;}
+.bk-tbl td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;white-space:nowrap;}
+.bk-tbl tr:last-child td{border-bottom:none;}
+.bk-tbl tr.total td{font-weight:700;font-size:14px;background:rgba(255,255,255,.03);}
+.num{text-align:right;font-family:'Roboto Mono',monospace;font-weight:600;}
+
+/* NOTICE */
+.notice{background:rgba(201,162,39,.07);border:1px solid rgba(201,162,39,.22);border-radius:var(--rs);
+  padding:12px 16px;font-size:13px;color:var(--dim);margin-bottom:18px;line-height:1.65;}
+.notice strong{color:var(--gold);}
+
+/* COLLAPSIBLE */
+.collapse-hd{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;}
+.collapse-arrow{transition:transform .15s;font-size:11px;color:var(--dim);}
+.collapse-arrow.open{transform:rotate(90deg);}
+.collapse-body{display:none;}
+.collapse-body.open{display:block;}
+
+/* MATCH TABLE */
+.mtbl{width:100%;border-collapse:collapse;}
+.mtbl th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);
+  padding:9px 8px;text-align:left;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border);white-space:nowrap;}
+.mtbl th.c{text-align:center;}
+.mtbl td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;vertical-align:middle;}
+.mtbl tr:last-child td{border-bottom:none;}
+.mtbl tr:hover td{background:rgba(255,255,255,.02);}
+.grp-sep td{background:rgba(255,255,255,.03);font-size:11px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;color:var(--gold);padding:7px 10px;}
+.mnum{color:var(--muted);font-size:11px;font-family:'Roboto Mono',monospace;}
+.tname{font-size:13px;font-weight:500;}
+
+/* SCORE INPUTS */
+.sw{display:flex;align-items:center;gap:5px;justify-content:center;}
+.sin{width:36px;height:30px;text-align:center;font-size:14px;font-weight:700;font-family:'Roboto Mono',monospace;
+  background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:6px;color:var(--text);
+  -moz-appearance:textfield;transition:border-color .15s;}
+.sin::-webkit-outer-spin-button,.sin::-webkit-inner-spin-button{-webkit-appearance:none;}
+.sin:focus{outline:none;border-color:var(--gold);background:rgba(201,162,39,.08);}
+.sin.filled{border-color:rgba(67,160,71,.4);background:rgba(67,160,71,.07);}
+.dash{color:var(--muted);font-size:12px;}
+
+/* PRED CELL — editable */
+.pred-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.pred-score-row{display:flex;align-items:center;gap:3px;}
+.psin{width:26px;height:24px;text-align:center;font-size:12px;font-weight:700;font-family:'Roboto Mono',monospace;
+  background:transparent;border:none;border-bottom:1px dashed rgba(255,255,255,.2);
+  border-radius:0;color:var(--dim);-moz-appearance:textfield;transition:border-color .15s,color .15s,background .15s;}
+.psin::-webkit-outer-spin-button,.psin::-webkit-inner-spin-button{-webkit-appearance:none;}
+.psin:focus{outline:none;border-bottom-color:var(--gold);color:var(--text);background:rgba(201,162,39,.06);}
+.psin:hover{border-bottom-color:rgba(255,255,255,.4);}
+.pdash{font-size:10px;color:var(--muted);}
+.ptag{font-size:11px;font-weight:700;font-family:'Roboto Mono',monospace;}
+.p-ex{color:var(--green)}.p-win{color:#64b5f6}.p-zero{color:var(--muted)}.p-blank{color:var(--muted);opacity:.3;}
+.ko-pen-pick{font-size:9px;padding:1px 2px;margin-top:1px;background:rgba(255,255,255,.06);border:1px solid var(--border);
+  border-radius:4px;color:var(--text);max-width:56px;}
+.ko-pen-pick option{color:#0f172a;background:#ffffff;font-weight:600;}
+.pen-admin-row{margin-top:4px;}
+.bonus-act-in option{color:#0f172a;background:#ffffff;font-weight:600;}
+.plr-hd{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.plr-hd small{font-size:9px;color:var(--muted);font-weight:600;}
+
+/* ── PROGRESSION CLICK UI ── */
+.prog-stage-block{padding:20px 18px;border-bottom:1px solid var(--border);}
+.prog-stage-block:last-child{border-bottom:none;}
+.prog-stage-hd{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+.prog-stage-name{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:1px;color:var(--text);}
+.prog-pts-badge{font-size:11px;padding:2px 10px;border-radius:99px;background:rgba(201,162,39,.15);color:var(--gold);font-weight:700;}
+.prog-cols{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 14px;}
+.prog-col-hd{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px;}
+.prog-col-pts{font-family:'Roboto Mono',monospace;font-size:11px;font-weight:700;opacity:.75;margin-left:6px;}
+.prog-teams-wrap{display:flex;flex-wrap:wrap;gap:6px;}
+/* Team pill: click to toggle correct/wrong */
+.tpill{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:99px;font-size:12px;
+  font-weight:600;cursor:pointer;transition:all .15s;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.05);color:var(--dim);user-select:none;}
+.tpill:hover{border-color:rgba(255,255,255,.3);color:var(--text);}
+.tpill .check{font-size:10px;}
+.prog-add-row{display:flex;gap:4px;margin-top:6px;}
+.prog-add-in{flex:1;font-size:10px;padding:3px 6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+  border-radius:5px;color:var(--dim);font-family:'Inter',sans-serif;min-width:0;}
+.prog-add-in:focus{outline:none;border-color:var(--gold);color:var(--text);background:rgba(201,162,39,.06);}
+.prog-add-btn{padding:3px 7px;font-size:10px;font-weight:700;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+  border-radius:5px;color:var(--muted);cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s,color .15s;white-space:nowrap;}
+.prog-add-btn:hover{background:rgba(201,162,39,.18);color:var(--gold);border-color:rgba(201,162,39,.3);}
+.prog-pts-row{display:flex;justify-content:flex-end;gap:14px;padding:10px 18px 6px;border-top:1px solid var(--border);flex-wrap:wrap;}
+.prog-total-item{font-size:12px;font-weight:700;}
+
+/* BONUS */
+.bonus-item{padding:14px 18px;border-bottom:1px solid var(--border);}
+.bonus-item:last-child{border-bottom:none;}
+.bonus-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.bonus-lbl{font-size:14px;font-weight:700;flex:1;}
+.bonus-pts-note{font-size:11px;color:var(--gold);}
+.bonus-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px;}
+.bonus-guess-card{border-radius:var(--rs);padding:10px 12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);transition:all .2s;}
+.bonus-guess-card.hit{border-color:var(--green);background:rgba(67,160,71,.1);}
+.bonus-guess-card.miss{opacity:.5;}
+.bonus-plr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.bonus-val{font-size:13px;font-weight:600;}
+.bonus-status{font-size:11px;margin-top:4px;}
+.bonus-act-row{display:flex;gap:8px;align-items:center;}
+.bonus-act-in{flex:1;font-size:13px;padding:6px 10px;background:rgba(255,255,255,.06);border:1px solid var(--border);
+  border-radius:var(--rs);color:var(--text);font-family:'Inter',sans-serif;}
+.bonus-act-in:focus{outline:none;border-color:var(--gold);}
+
+/* SYNC DOT */
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#64748b;transition:background .3s;flex-shrink:0;}
+.sync-dot.ok{background:var(--green)}.sync-dot.syncing{background:var(--gold);animation:pulse 1s infinite;}
+.sync-dot.err{background:#e53935;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:var(--green);color:#fff;padding:10px 22px;border-radius:99px;
+  font-size:13px;font-weight:700;letter-spacing:.5px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media(max-width:1024px) and (min-width:701px){
+  .prog-cols{grid-template-columns:repeat(3,1fr);}
+}
+@media(max-width:700px){
+  .heroes{grid-template-columns:repeat(2,1fr);}
+  .main{padding:14px;}
+  .prog-cols{grid-template-columns:repeat(2,1fr);}
+  .bonus-cols{grid-template-columns:1fr;}
+  .mtbl td:nth-child(1),.mtbl th:nth-child(1){display:none;}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="logo">🏆 WC 2026 — PREDICTIONS BATTLE</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="sync-dot" id="syncDot" title="Sync status"></div>
+      <button class="btn-save" id="adminBtn" onclick="unlockAdmin()" style="background:transparent;border:1px solid var(--gold);color:var(--gold)">🔒 Admin</button>
+      <button class="btn-save" onclick="saveData()">💾 Save</button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="nav-in">
+    <button class="tab on"  onclick="showTab('lb')">🏅 Leaderboard</button>
+    <button class="tab"     onclick="showTab('ko')">🥊 Knockout</button>
+    <button class="tab"     onclick="showTab('prog')">📈 Progression</button>
+    <button class="tab"     onclick="showTab('bonus')">🎯 Bonuses</button>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- LEADERBOARD -->
+  <div id="panel-lb" class="panel on">
+    <div class="sec">Standings</div>
+    <div class="notice">
+      <strong>Starting points carried over</strong> from the Group Stage + Round of 32 (now closed and removed from this app).
+      Everything from here — Round of 16 onward, progression, and bonuses — adds on top of that starting total.
+    </div>
+    <div class="heroes" id="heroes"></div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Score breakdown</span></div>
+      <div style="overflow-x:auto"><table class="bk-tbl" id="bktbl"></table></div>
+    </div>
+  </div>
+
+  <!-- KNOCKOUT -->
+  <div id="panel-ko" class="panel">
+    <div class="sec">Knockout Stage</div>
+    <div class="notice">
+      <strong>Scoring:</strong> Exact score = +10 pts &nbsp;|&nbsp; Correct winner = +5 pts &nbsp;|&nbsp; Predicted a draw and it went to penalties = bonus +3 pts &nbsp;|&nbsp; Wrong = 0 pts. <strong>Actual score:</strong> enter the real result — if it's level, pick the penalty winner that appears underneath so the bracket can advance. <strong>Predictions:</strong> click any score to edit; if a player predicts a draw, a small "Pen." picker appears so they can call the shootout winner too.
+    </div>
+
+    <div class="card">
+      <div class="card-hd collapse-hd" onclick="toggleR32()">
+        <span class="card-title"><span class="collapse-arrow" id="r32arrow">▶</span>&nbsp; Round of 32 results (closed — kept only so the bracket can auto-advance)</span>
+        <span class="badge" id="r32-badge"></span>
+      </div>
+      <div class="collapse-body" id="r32body-wrap">
+        <div style="overflow-x:auto">
+          <table class="mtbl">
+            <thead><tr><th>#</th><th>Home</th><th class="c">Actual score</th><th>Away</th></tr></thead>
+            <tbody id="r32tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Round of 16 → Final</span></div>
+      <div style="overflow-x:auto">
+        <table class="mtbl">
+          <thead><tr id="ktbl-head"></tr></thead>
+          <tbody id="ktbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESSION -->
+  <div id="panel-prog" class="panel">
+    <div class="sec">Team Progression</div>
+    <div class="notice">
+      Each player predicted which teams advance each round. <strong>Click a team pill</strong> to mark it as ✅ correct — points auto-calculate.
+      You can also <strong>add extra teams</strong> each player predicted using the + field below each list.
+      Points per correctly predicted team: R16 = 2pts · QF = 3pts · SF = 5pts · Final = 10pts · Champion = 20pts.
+    </div>
+    <div id="prog-blocks"></div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Progression totals</span></div>
+      <div class="prog-pts-row" id="prog-totals"></div>
+    </div>
+  </div>
+
+  <!-- BONUS -->
+  <div id="panel-bonus" class="panel">
+    <div class="sec">Bonus Predictions</div>
+    <div class="notice">Type the actual winner/answer below each question. Points award automatically when it matches a prediction.</div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Special predictions — 5 pts each</span></div>
+      <div id="bonus-list"></div>
+    </div>
+  </div>
+
+</main>
+<div class="toast" id="toast">✅ Saved!</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ═══════════════════════════════════════════════════
+// PLAYERS & STARTING POINTS
+// (carried over from the now-removed Group Stage + Round of 32)
+// ═══════════════════════════════════════════════════
+const PL = ['AMR','RADY','NASSAR','TONY','BARBARY','SAFORY','SALAMA','KARIM','ANTABLY','JIMMY'];
+const STARTING_POINTS = {
+  AMR:296, RADY:290, NASSAR:277, TONY:274, BARBARY:270,
+  SAFORY:268, SALAMA:268, KARIM:261, ANTABLY:256, JIMMY:249
+};
+const CLR = {
+  AMR:'#2196f3', RADY:'#ec407a', NASSAR:'#ab47bc', TONY:'#ef5350', BARBARY:'#ffa726',
+  SAFORY:'#26c6da', SALAMA:'#66bb6a', KARIM:'#7e57c2', ANTABLY:'#ffee58', JIMMY:'#90a4ae'
+};
+function hexToRgba(hex,a){
+  hex=hex.replace('#','');
+  const n=parseInt(hex,16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+// ═══════════════════════════════════════════════════
+// KNOCKOUT BRACKET
+// Round of 32 (KO_R32) is kept ONLY internally so the bracket can auto-advance
+// teams into the Round of 16 — it's not scored or shown as a prediction round
+// anymore (that whole stage, plus the Group Stage, is closed and folded into
+// each player's starting point total above).
+// ═══════════════════════════════════════════════════
+function slotTeam(n){ return {t:'team', n}; }
+function slotWin(m){ return {t:'win', m}; }
+function slotLose(m){ return {t:'lose', m}; }
+
+const KO_R32 = [
+  {id:'M73', date:'06/28/2026 22:00', home:slotTeam('South Africa'), away:slotTeam('Canada')},
+  {id:'M74', date:'06/29/2026 23:30', home:slotTeam('Germany'),      away:slotTeam('Paraguay')},
+  {id:'M75', date:'06/30/2026 04:00', home:slotTeam('Netherlands'),  away:slotTeam('Morocco')},
+  {id:'M76', date:'06/29/2026 20:00', home:slotTeam('Brazil'),       away:slotTeam('Japan')},
+  {id:'M77', date:'07/01/2026 00:00', home:slotTeam('France'),       away:slotTeam('Sweden')},
+  {id:'M78', date:'06/30/2026 20:00', home:slotTeam('Ivory Coast'),  away:slotTeam('Norway')},
+  {id:'M79', date:'07/01/2026 04:00', home:slotTeam('Mexico'),       away:slotTeam('Ecuador')},
+  {id:'M80', date:'07/01/2026 19:00', home:slotTeam('England'),      away:slotTeam('DR Congo')},
+  {id:'M81', date:'07/02/2026 03:00', home:slotTeam('USA'),          away:slotTeam('Bosnia')},
+  {id:'M82', date:'07/01/2026 23:00', home:slotTeam('Belgium'),      away:slotTeam('Senegal')},
+  {id:'M83', date:'07/03/2026 02:00', home:slotTeam('Portugal'),     away:slotTeam('Croatia')},
+  {id:'M84', date:'07/02/2026 22:00', home:slotTeam('Spain'),        away:slotTeam('Austria')},
+  {id:'M85', date:'07/03/2026 06:00', home:slotTeam('Switzerland'),  away:slotTeam('Algeria')},
+  {id:'M86', date:'07/04/2026 01:00', home:slotTeam('Argentina'),    away:slotTeam('Cabo Verde')},
+  {id:'M87', date:'07/04/2026 04:30', home:slotTeam('Colombia'),     away:slotTeam('Ghana')},
+  {id:'M88', date:'07/03/2026 21:00', home:slotTeam('Australia'),    away:slotTeam('Egypt')},
+];
+
+const KO_DEFAULT = [
+  // ── ROUND OF 16 ──
+  {id:'M89', stage:'R16', date:'07/05/2026 00:00', home:slotWin('M74'), away:slotWin('M77')},
+  {id:'M90', stage:'R16', date:'07/04/2026 20:00', home:slotWin('M73'), away:slotWin('M75')},
+  {id:'M91', stage:'R16', date:'07/05/2026 23:00', home:slotWin('M76'), away:slotWin('M78')},
+  {id:'M92', stage:'R16', date:'07/06/2026 03:00', home:slotWin('M79'), away:slotWin('M80')},
+  {id:'M93', stage:'R16', date:'07/06/2026 22:00', home:slotWin('M83'), away:slotWin('M84')},
+  {id:'M94', stage:'R16', date:'07/07/2026 03:00', home:slotWin('M81'), away:slotWin('M82')},
+  {id:'M95', stage:'R16', date:'07/07/2026 19:00', home:slotWin('M86'), away:slotWin('M88')},
+  {id:'M96', stage:'R16', date:'07/07/2026 23:00', home:slotWin('M85'), away:slotWin('M87')},
+
+  // ── QUARTER FINALS ──
+  {id:'M97',  stage:'QF', date:'07/09/2026 23:00', home:slotWin('M89'), away:slotWin('M90')},
+  {id:'M98',  stage:'QF', date:'07/10/2026 22:00', home:slotWin('M93'), away:slotWin('M94')},
+  {id:'M99',  stage:'QF', date:'07/12/2026 00:00', home:slotWin('M91'), away:slotWin('M92')},
+  {id:'M100', stage:'QF', date:'07/12/2026 04:00', home:slotWin('M95'), away:slotWin('M96')},
+
+  // ── SEMI FINALS ──
+  {id:'MI01', stage:'SF', date:'07/14/2026 22:00', home:slotWin('M97'), away:slotWin('M98')},
+  {id:'MI02', stage:'SF', date:'07/15/2026 22:00', home:slotWin('M99'), away:slotWin('M100')},
+
+  // ── 3RD PLACE PLAYOFF ──
+  {id:'MI03', stage:'BRONZE', date:'07/19/2026 00:00', home:slotLose('MI01'), away:slotLose('MI02')},
+
+  // ── FINAL ──
+  {id:'MI04', stage:'FINAL', date:'07/19/2026 22:00', home:slotWin('MI01'), away:slotWin('MI02')},
+];
+
+const ALL_KO = [...KO_R32, ...KO_DEFAULT];
+
+function resolveSlot(slot, resolved){
+  if(slot.t==='team') return slot.n;
+  if(slot.t==='win')  return resolved[slot.m]?.winner || null;
+  if(slot.t==='lose') return resolved[slot.m]?.loser  || null;
+  return null;
+}
+function slotLabel(slot){
+  if(slot.t==='team') return slot.n;
+  if(slot.t==='win')  return `Winner ${slot.m}`;
+  if(slot.t==='lose') return `Loser ${slot.m}`;
+  return '?';
+}
+
+function resolveBracket(){
+  const resolved = {};
+  ALL_KO.forEach(m=>{
+    const home = resolveSlot(m.home, resolved);
+    const away = resolveSlot(m.away, resolved);
+    const act = S.actual[m.id];
+    let winner=null, loser=null, hasResult=false;
+    if(act && act[0]!==null && act[0]!==undefined && act[0]!=='' && act[1]!==null && act[1]!==undefined && act[1]!==''){
+      hasResult = true;
+      const h=Number(act[0]), a=Number(act[1]);
+      if(h>a){ winner=home; loser=away; }
+      else if(a>h){ winner=away; loser=home; }
+      else {
+        if(act[2]==='H'){ winner=home; loser=away; }
+        else if(act[2]==='A'){ winner=away; loser=home; }
+      }
+    }
+    resolved[m.id] = {home, away, winner, loser, hasResult};
+  });
+  return resolved;
+}
+
+// ═══════════════════════════════════════════════════
+// PROGRESSION — team advancement predictions (from the bonus/progression
+// screenshots). Round of 32 removed; Round of 16 starts empty since it
+// wasn't part of the captured predictions — add teams manually via +Add.
+// ═══════════════════════════════════════════════════
+const PROG_DEFAULT = [
+  {stage:"Round of 16", pts:2,
+   teams:{
+     AMR:[], RADY:[], NASSAR:[], TONY:[], BARBARY:[],
+     SAFORY:[], SALAMA:[], KARIM:[], ANTABLY:[], JIMMY:[]
+   }},
+  {stage:"Quarter Finals", pts:3,
+   teams:{
+     SAFORY:  ["FRA","NED","ESP","EGY","BRA","ENG","ARG","POR"],
+     NASSAR:  ["FRA","MAR","ESP","BEL","BRA","ENG","ARG","POR"],
+     TONY:    ["FRA","MEX","ESP","USA","BRA","ENG","ARG","POR"],
+     ANTABLY: ["FRA","MAR","ESP","BEL","FRA","ENG","ARG","CRO"],
+     BARBARY: ["FRA","MAR","ESP","TUR","BRA","ENG","ARG","POR"],
+     AMR:     ["GER","MEX","ESP","BEL","BRA","ENG","ARG","POR"],
+     RADY:    ["FRA","MAR","ESP","CZE","BRA","ENG","ARG","POR"],
+     JIMMY:   ["FRA","MAR","ESP","BEL","BRA","ENG","ARG","COL"],
+     KARIM:   ["FRA","JPN","ESP","BEL","FRA","ENG","ARG","COL"],
+     SALAMA:  ["FRA","KOR","ESP","BEL","ENG","ARG","POR","BRA"]
+   }},
+  {stage:"Semi Finals", pts:5,
+   teams:{
+     SAFORY:  ["FRA","ESP","ENG","ARG"],
+     NASSAR:  ["FRA","ESP","BRA","POR"],
+     TONY:    ["FRA","ESP","BRA","POR"],
+     ANTABLY: ["FRA","ESP","ENG","ARG"],
+     BARBARY: ["FRA","ESP","BRA","ARG"],
+     AMR:     ["GER","ESP","ENG","ARG"],
+     RADY:    ["FRA","ESP","ENG","POR"],
+     JIMMY:   ["FRA","ESP","ENG","POR"],
+     KARIM:   ["FRA","ESP","ENG","ARG"],
+     SALAMA:  ["FRA","ESP","ENG","ARG"]
+   }},
+  {stage:"Final", pts:10,
+   teams:{
+     SAFORY:["ESP","ENG"], NASSAR:["ESP","ARG"], TONY:["ESP","POR"],
+     ANTABLY:["FRA","ENG"], BARBARY:["ESP","BRA"], AMR:["ESP","ENG"],
+     RADY:["ESP","ENG"], JIMMY:["FRA","POR"], KARIM:["FRA","ARG"], SALAMA:["ESP","ARG"]
+   }},
+  {stage:"Champion 🏆", pts:20,
+   teams:{
+     SAFORY:["ESP"], NASSAR:["ARG"], TONY:["POR"], ANTABLY:["ENG"], BARBARY:["ESP"],
+     AMR:["ENG"], RADY:["ESP"], JIMMY:["FRA"], KARIM:["FRA"], SALAMA:["ESP"]
+   }},
+];
+
+const BONUS_DEFAULT = [
+  {label:"Player of Tournament", guess:{
+    SAFORY:"Yamal", NASSAR:"Messi", TONY:"Bruno Fernandes", ANTABLY:"Messi", BARBARY:"Yamal",
+    AMR:"Kane", RADY:"Yamal", JIMMY:"Olise", KARIM:"Messi", SALAMA:"Rodri"
+  }},
+  {label:"Top Goal Scorer", guess:{
+    SAFORY:"Mbappe", NASSAR:"Mbappe", TONY:"Ronaldo", ANTABLY:"Yamal", BARBARY:"Kane",
+    AMR:"Wirtz", RADY:"Mbappe", JIMMY:"Mbappe", KARIM:"Dembele", SALAMA:"Mbappe"
+  }},
+];
+
+// ═══════════════════════════════════════════════════
+// STATE
+// koPreds[matchId] = {AMR:[h,a,pen], ...}
+// actual[matchId]  = [h,a,pen]   (pen only relevant when h===a)
+// progHitsRaw[stageIdx][player]  = array of hit team strings
+// progTeams[stageIdx][player]    = array of predicted team strings
+// bonusActual[i] = string
+// ═══════════════════════════════════════════════════
+function defaultKoPreds(){
+  const out={};
+  KO_DEFAULT.forEach(m=>{
+    out[m.id]={};
+    PL.forEach(pl=>{ out[m.id][pl]=['','','']; });
+  });
+  return out;
+}
+function defaultProgTeams(){
+  return PROG_DEFAULT.map(d=>{
+    const o={};
+    PL.forEach(pl=>{ o[pl]=[...(d.teams[pl]||[])]; });
+    return o;
+  });
+}
+function defaultProgHits(){
+  return PROG_DEFAULT.map(()=>{
+    const o={}; PL.forEach(pl=>{ o[pl]=[]; }); return o;
+  });
+}
+
+let S = {
+  actual: {},
+  koPreds: defaultKoPreds(),
+  progHitsRaw: defaultProgHits(),
+  progTeams: defaultProgTeams(),
+  bonusActual: {},
+};
+
+function toggleProgHit(stageIdx, player, team){
+  if(!requireAdmin()) return;
+  const arr = S.progHitsRaw[stageIdx][player];
+  const i = arr.indexOf(team);
+  if(i===-1) arr.push(team); else arr.splice(i,1);
+  renderProg(); renderLB();
+  autoSave();
+}
+function addProgTeam(stageIdx, player){
+  if(!requireAdmin()) return;
+  const inp=document.getElementById(`prog-add-in-${stageIdx}-${player}`);
+  const val=(inp.value||'').trim().toUpperCase();
+  if(!val) return;
+  if(!S.progTeams[stageIdx][player].includes(val)){
+    S.progTeams[stageIdx][player].push(val);
+  }
+  inp.value='';
+  renderProg(); renderLB();
+  autoSave();
+}
+
+// ═══════════════════════════════════════════════════
+// CLOUD SYNC (Firebase Firestore) — shared, real-time, between everyone
+// who opens this file.
+//
+// SETUP (one-time, takes ~3 minutes, free):
+//  1. Go to https://console.firebase.google.com and create a project
+//     (any name, Google Analytics can be skipped).
+//  2. In the project, click the "</>" (web app) icon to register a web
+//     app. You don't need Hosting. This gives you a firebaseConfig object.
+//  3. Paste that object into FIREBASE_CONFIG below, replacing the
+//     placeholder values.
+//  4. In the left sidebar go to Build → Firestore Database → Create
+//     database → start in **test mode** (fine for a friends-only
+//     prediction game with no login; anyone with the link can read/write
+//     just like the current setup).
+//  5. Save this file and reopen it — the sync dot should turn green.
+// ═══════════════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyBSJeRDwXW6iLMhznqCT8Ec0pjazYrFElw",
+  authDomain:        "cg-wc-2026.firebaseapp.com",
+  projectId:         "cg-wc-2026",
+  storageBucket:     "cg-wc-2026.firebasestorage.app",
+  messagingSenderId: "544699630712",
+  appId:             "1:544699630712:web:98837441a7cc0df862598d"
+};
+const FIRESTORE_COLLECTION = 'predictions';
+const SHARED_KEY  = 'wc26v6'; // Firestore document ID — same idea as before
+
+let db            = null;
+let unsubscribe   = null;
+let isSyncing     = false;
+let autoSaveTimer = null;
+let lastHash      = '';
+
+function fbConfigured(){
+  return FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes('PASTE');
+}
+function ensureFirebase(){
+  if(db || !fbConfigured()) return db;
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.firestore();
+  }catch(e){ db = null; }
+  return db;
+}
+
+// ── ADMIN PASSWORD PROTECTION ──
+// Only someone who knows this password can enter/edit actual match
+// results, penalty winners, progression hits, or bonus answers.
+const ADMIN_PASSWORD = 'AMRRMA';
+let isAdminUnlocked = false;
+function updateAdminBtn(){
+  const btn = document.getElementById('adminBtn');
+  if(!btn) return;
+  if(isAdminUnlocked){
+    btn.textContent = '🔓 Admin';
+    btn.style.background = 'var(--gold)';
+    btn.style.color = '#000';
+  } else {
+    btn.textContent = '🔒 Admin';
+    btn.style.background = 'transparent';
+    btn.style.color = 'var(--gold)';
+  }
+}
+function unlockAdmin(){
+  if(isAdminUnlocked){
+    showToast('🔓 Admin already unlocked for this session');
+    return;
+  }
+  const p = prompt('🔒 Enter admin password to unlock editing:');
+  if(p === null) return;
+  if(p === ADMIN_PASSWORD){
+    isAdminUnlocked = true;
+    updateAdminBtn();
+    showToast('🔓 Admin unlocked — you can now enter data');
+  } else {
+    alert('❌ Incorrect password.');
+  }
+}
+function requireAdmin(){
+  if(isAdminUnlocked) return true;
+  const p = prompt('🔒 Enter admin password to edit:');
+  if(p === null) return false;
+  if(p === ADMIN_PASSWORD){
+    isAdminUnlocked = true;
+    updateAdminBtn();
+    showToast('🔓 Admin unlocked for this session');
+    return true;
+  }
+  alert('❌ Incorrect password.');
+  return false;
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  if(msg) t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800);
+}
+function setSyncDot(state){
+  const d=document.getElementById('syncDot');
+  if(d) d.className = 'sync-dot ' + (state||'');
+}
+
+function stateToObj(){
+  return {
+    actual:      S.actual,
+    koPreds:     S.koPreds,
+    progHitsRaw: S.progHitsRaw,
+    progTeams:   S.progTeams,
+    bonusActual: S.bonusActual,
+    _ts:         Date.now()
+  };
+}
+function objToState(d){
+  try{
+    S.actual      = d.actual      || {};
+    S.koPreds     = d.koPreds     || defaultKoPreds();
+    S.progHitsRaw = d.progHitsRaw || defaultProgHits();
+    S.progTeams   = d.progTeams   || defaultProgTeams();
+    S.bonusActual = d.bonusActual || {};
+    return true;
+  }catch(e){ return false; }
+}
+function hashObj(o){ return JSON.stringify(o?._ts || o); }
+
+async function cloudGet(){
+  const snap = await db.collection(FIRESTORE_COLLECTION).doc(SHARED_KEY).get();
+  return snap.exists ? snap.data() : null;
+}
+async function cloudSet(data){
+  await db.collection(FIRESTORE_COLLECTION).doc(SHARED_KEY).set(data);
+}
+
+async function doSave(showMsg){
+  if(isSyncing){ setTimeout(()=>doSave(showMsg), 600); return; }
+  isSyncing = true;
+  setSyncDot('syncing');
+  const data = stateToObj();
+  try{ localStorage.setItem(SHARED_KEY, JSON.stringify(data)); }catch(e){}
+  if(!ensureFirebase()){
+    setSyncDot('err');
+    if(showMsg) showToast('⚠ No cloud database set up — saved on this device only');
+    isSyncing = false;
+    return;
+  }
+  try{
+    await cloudSet(data);
+    lastHash = hashObj(data);
+    setSyncDot('ok');
+    if(showMsg) showToast('✅ Saved & synced with everyone');
+  }catch(e){
+    setSyncDot('err');
+    if(showMsg) showToast('⚠ Cloud save failed — check your internet connection');
+  }
+  isSyncing = false;
+}
+function autoSave(){
+  clearTimeout(autoSaveTimer);
+  setSyncDot('syncing');
+  autoSaveTimer = setTimeout(()=>doSave(false), 1000);
+}
+function saveData(){ doSave(true); }
+
+async function initialLoad(){
+  setSyncDot('syncing');
+  if(!ensureFirebase()){
+    try{
+      const loc = localStorage.getItem(SHARED_KEY);
+      if(loc) objToState(JSON.parse(loc));
+    }catch(e){}
+    setSyncDot('err');
+    renderAll();
+    return;
+  }
+  try{
+    const data = await cloudGet();
+    if(data && data._ts){
+      lastHash = hashObj(data);
+      objToState(data);
+      setSyncDot('ok');
+    } else {
+      const loc = localStorage.getItem(SHARED_KEY);
+      if(loc) try{ objToState(JSON.parse(loc)); }catch(e){}
+      setSyncDot('ok');
+    }
+  }catch(e){
+    setSyncDot('err');
+    const loc = localStorage.getItem(SHARED_KEY);
+    if(loc) try{ objToState(JSON.parse(loc)); }catch(ex){}
+    showToast('⚠ Cannot reach cloud — working offline');
+  }
+  renderAll();
+  startRealtimeSync();
+}
+function startRealtimeSync(){
+  if(!db || unsubscribe) return;
+  unsubscribe = db.collection(FIRESTORE_COLLECTION).doc(SHARED_KEY)
+    .onSnapshot(snap=>{
+      if(isSyncing || !snap.exists) return;
+      const data = snap.data();
+      if(!data || !data._ts) return;
+      const h = hashObj(data);
+      if(h !== lastHash){
+        lastHash = h;
+        objToState(data);
+        renderAll();
+        showToast('↻ Live update from a friend');
+      }
+    }, ()=>{ setSyncDot('err'); });
+}
+
+// ═══════════════════════════════════════════════════
+// SCORING
+// ═══════════════════════════════════════════════════
+function scoreKOBreakdown(predH, predA, predPen, actH, actA, actPen){
+  if(actH===null||actH===undefined||actH===''||actA===null||actA===undefined||actA===''){
+    return {winner:null, exact:null, pens:null, total:null};
+  }
+  if(predH===null||predH===undefined||predH===''||predA===null||predA===undefined||predA===''){
+    return {winner:0, exact:0, pens:0, total:0};
+  }
+  predH=+predH; predA=+predA; actH=+actH; actA=+actA;
+  const wentToPens = (actH===actA) && (actPen==='H'||actPen==='A');
+
+  const exact = (predH===actH && predA===actA) ? 5 : 0;
+
+  const predIsDraw = predH===predA;
+  const predPick = predIsDraw ? (predPen==='H'?1:predPen==='A'?-1:0) : (predH>predA?1:-1);
+  let actWin;
+  if(wentToPens) actWin = actPen==='H'?1:-1;
+  else actWin = actH>actA?1:(actH<actA?-1:0);
+  const winner = (predPick!==0 && predPick===actWin) ? 5 : 0;
+
+  const pens = (predIsDraw && wentToPens) ? 3 : 0;
+
+  return {winner, exact, pens, total: winner+exact+pens};
+}
+function getKPts(matchId,ah,aa,actPen){
+  const pred=S.koPreds[matchId]||{};
+  const b = pl => { const pr=pred[pl]||[]; return scoreKOBreakdown(pr[0],pr[1],pr[2],ah,aa,actPen).total; };
+  const out={}; PL.forEach(pl=>out[pl]=b(pl)); return out;
+}
+function getKBreakdown(matchId,ah,aa,actPen){
+  const pred=S.koPreds[matchId]||{};
+  const b = pl => { const pr=pred[pl]||[]; return scoreKOBreakdown(pr[0],pr[1],pr[2],ah,aa,actPen); };
+  const out={}; PL.forEach(pl=>out[pl]=b(pl)); return out;
+}
+function progTotals(){
+  const t={}; PL.forEach(pl=>t[pl]=0);
+  PROG_DEFAULT.forEach((d,i)=>{
+    PL.forEach(pl=>{
+      const hits=new Set(S.progHitsRaw[i][pl]||[]);
+      t[pl]+= hits.size * d.pts;
+    });
+  });
+  return t;
+}
+function totals(){
+  const t={}; PL.forEach(pl=>t[pl]=STARTING_POINTS[pl]);
+  KO_DEFAULT.forEach(m=>{
+    const a=S.actual[m.id];
+    if(!a||a[0]===''||a[1]==='') return;
+    const p=getKPts(m.id,a[0],a[1],a[2]);
+    PL.forEach(pl=>{if(p[pl]!==null)t[pl]+=p[pl];});
+  });
+  const pt=progTotals();
+  PL.forEach(pl=>t[pl]+=pt[pl]);
+  BONUS_DEFAULT.forEach((b,i)=>{
+    const actual=(S.bonusActual[i]||'').trim().toLowerCase();
+    PL.forEach(pl=>{
+      if(actual&&b.guess[pl]&&actual===b.guess[pl].trim().toLowerCase()) t[pl]+=5;
+    });
+  });
+  return t;
+}
+function breakdown(){
+  const d={start:{},kEx:{},kWin:{},kPens:{},prog:{},bonus:{}};
+  PL.forEach(pl=>{ d.start[pl]=STARTING_POINTS[pl]; d.kEx[pl]=0; d.kWin[pl]=0; d.kPens[pl]=0; d.prog[pl]=0; d.bonus[pl]=0; });
+  KO_DEFAULT.forEach(m=>{
+    const a=S.actual[m.id];
+    if(!a||a[0]===''||a[1]==='') return;
+    const b=getKBreakdown(m.id,a[0],a[1],a[2]);
+    PL.forEach(pl=>{
+      const v=b[pl];
+      if(v.total===null) return;
+      d.kEx[pl]   += v.exact;
+      d.kWin[pl]  += v.winner;
+      d.kPens[pl] += v.pens;
+    });
+  });
+  const pt=progTotals(); PL.forEach(pl=>d.prog[pl]=pt[pl]);
+  BONUS_DEFAULT.forEach((b,i)=>{
+    const actual=(S.bonusActual[i]||'').trim().toLowerCase();
+    PL.forEach(pl=>{ if(actual&&b.guess[pl]&&actual===b.guess[pl].trim().toLowerCase()) d.bonus[pl]+=5; });
+  });
+  return d;
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER HELPERS
+// ═══════════════════════════════════════════════════
+function ptsTag(v){
+  if(v===null||v===undefined) return '<span class="ptag p-blank">–</span>';
+  if(v===0) return '<span class="ptag p-zero">0</span>';
+  return `<span class="ptag ${v>=5?'p-ex':'p-win'}">+${v}</span>`;
+}
+
+function predCell(matchId, player, pts, homeName, awayName){
+  const key = S.koPreds[matchId];
+  const pred = (key&&key[player]) ? key[player] : ['','',''];
+  const ph=pred[0]===undefined?'':pred[0], pa=pred[1]===undefined?'':pred[1];
+  const idH = `ko_${matchId}_${player}_h`;
+  const idA = `ko_${matchId}_${player}_a`;
+  let penPickRow = '';
+  const predIsDraw = ph!=='' && pa!=='' && +ph===+pa;
+  if(predIsDraw){
+    const ppen = pred[2]||'';
+    penPickRow = `<select class="ko-pen-pick" title="Who do you think wins on penalties?"
+        onchange="setKPredPen('${matchId}','${player}',this.value)">
+        <option value="">Pen.</option>
+        <option value="H" ${ppen==='H'?'selected':''}>${(homeName||'Home').slice(0,3).toUpperCase()}</option>
+        <option value="A" ${ppen==='A'?'selected':''}>${(awayName||'Away').slice(0,3).toUpperCase()}</option>
+      </select>`;
+  }
+  return `<td style="text-align:center">
+    <div class="pred-wrap">
+      <div class="pred-score-row">
+        <input class="psin" type="number" min="0" max="30" value="${ph}" id="${idH}"
+          onchange="setKPred('${matchId}','${player}',this.value,document.getElementById('${idA}').value)">
+        <span class="pdash">–</span>
+        <input class="psin" type="number" min="0" max="30" value="${pa}" id="${idA}"
+          onchange="setKPred('${matchId}','${player}',document.getElementById('${idH}').value,this.value)">
+      </div>
+      ${penPickRow}
+      ${ptsTag(pts)}
+    </div>
+  </td>`;
+}
+function setKPred(matchId, player, h, a){
+  if(!requireAdmin()){ renderAll(); return; }
+  if(!S.koPreds[matchId]) S.koPreds[matchId]={};
+  const prevPen = (S.koPreds[matchId][player]||[])[2];
+  S.koPreds[matchId][player] = [h===''?'':+h, a===''?'':+a, prevPen];
+  renderAll();
+  autoSave();
+}
+function setKPredPen(matchId, player, val){
+  if(!requireAdmin()){ renderAll(); return; }
+  if(!S.koPreds[matchId]) S.koPreds[matchId]={};
+  if(!S.koPreds[matchId][player]) S.koPreds[matchId][player]=['','',''];
+  S.koPreds[matchId][player][2] = val||'';
+  renderAll();
+  autoSave();
+}
+function setActual(key, h, a){
+  if(!requireAdmin()){ renderAll(); return; }
+  const prevPen = (S.actual[key]||[])[2];
+  S.actual[key]=[h===''?'':+h, a===''?'':+a, prevPen];
+  renderAll();
+  autoSave();
+}
+function setActualPen(key, val){
+  if(!requireAdmin()){ renderAll(); return; }
+  if(!S.actual[key]) S.actual[key]=['','',''];
+  S.actual[key][2] = val||'';
+  renderAll();
+  autoSave();
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER LEADERBOARD
+// ═══════════════════════════════════════════════════
+function renderLB(){
+  const t=totals(), bd=breakdown();
+  const sorted=PL.slice().sort((a,b)=>t[b]-t[a]);
+  document.getElementById('heroes').innerHTML=sorted.map((pl,i)=>{
+    const champStage = PROG_DEFAULT.length-1;
+    const champPick = (S.progTeams[champStage]?.[pl]||[])[0] || '—';
+    const potPick = BONUS_DEFAULT[0]?.guess[pl] || '—';
+    return `
+    <div class="hero" style="border-color:${CLR[pl]};background:${hexToRgba(CLR[pl],0.12)}">
+      <div class="hero-rank" style="color:${CLR[pl]}">${i+1}</div>
+      <div class="hero-lbl">#${i+1}</div>
+      <div class="hero-name" style="color:${CLR[pl]}">${pl}</div>
+      <div class="hero-pts" style="color:${CLR[pl]}">${t[pl]}</div>
+      <div class="hero-lbl">points</div>
+      <div class="hero-extra">🏆 Champion pick: <strong>${champPick}</strong><br>⭐ Player of tourney: <strong>${potPick}</strong></div>
+    </div>`;
+  }).join('');
+
+  const rows=[
+    ['Starting points (Group + R32)','start'],
+    ['Knockout — exact score','kEx'],
+    ['Knockout — correct winner','kWin'],
+    ['Knockout — penalty call bonus','kPens'],
+    ['Progression bonuses','prog'],
+    ['Special bonuses','bonus'],
+  ];
+  const hdCols=PL.map(pl=>`<th class="num" style="color:${CLR[pl]}">${pl}</th>`).join('');
+  let html=`<thead><tr><th>Category</th>${hdCols}</tr></thead><tbody>`;
+  rows.forEach(([lbl,k])=>{
+    html+=`<tr><td style="color:var(--dim)">${lbl}</td>${PL.map(pl=>`<td class="num" style="color:${CLR[pl]}">${bd[k][pl]}</td>`).join('')}</tr>`;
+  });
+  html+=`</tbody><tfoot><tr class="total"><td>Grand Total</td>${PL.map(pl=>`<td class="num" style="color:${CLR[pl]};font-size:15px">${t[pl]}</td>`).join('')}</tr></tfoot>`;
+  document.getElementById('bktbl').innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER KNOCKOUT
+// ═══════════════════════════════════════════════════
+let r32Open = false;
+function toggleR32(){
+  r32Open = !r32Open;
+  document.getElementById('r32arrow').classList.toggle('open', r32Open);
+  document.getElementById('r32body-wrap').classList.toggle('open', r32Open);
+}
+function renderR32(){
+  const resolved = resolveBracket();
+  let rows='', done=0;
+  KO_R32.forEach(m=>{
+    const r = resolved[m.id];
+    const home = r.home || slotLabel(m.home);
+    const away = r.away || slotLabel(m.away);
+    const a=S.actual[m.id]||['',''];
+    if(a[0]!==''&&a[1]!=='') done++;
+    const f0=a[0]!==''?' filled':'', f1=a[1]!==''?' filled':'';
+    const isDraw = a[0]!=='' && a[1]!=='' && Number(a[0])===Number(a[1]);
+    const actPen = a[2]||'';
+    const penAdminRow = isDraw
+      ? `<div class="pen-admin-row">
+          <select class="bonus-act-in" style="padding:2px 4px;font-size:10px;width:100%" onchange="setActualPen('${m.id}',this.value)">
+            <option value="">Who won on pens?</option>
+            <option value="H" ${actPen==='H'?'selected':''}>${home||'Home'}</option>
+            <option value="A" ${actPen==='A'?'selected':''}>${away||'Away'}</option>
+          </select>
+        </div>` : '';
+    rows+=`<tr>
+      <td style="font-size:11px;color:var(--muted);white-space:nowrap">${m.id}<br>${m.date}</td>
+      <td class="tname">${home}</td>
+      <td><div class="sw">
+        <input class="sin${f0}" type="number" min="0" max="20" value="${a[0]}" placeholder="?" id="r32a${m.id}h"
+          onchange="setActual('${m.id}',this.value,document.getElementById('r32a${m.id}a').value)">
+        <span class="dash">–</span>
+        <input class="sin${f1}" type="number" min="0" max="20" value="${a[1]}" placeholder="?" id="r32a${m.id}a"
+          onchange="setActual('${m.id}',document.getElementById('r32a${m.id}h').value,this.value)">
+      </div>${penAdminRow}</td>
+      <td class="tname">${away}</td>
+    </tr>`;
+  });
+  document.getElementById('r32tbody').innerHTML=rows;
+  document.getElementById('r32-badge').textContent = `${done}/16 entered`;
+}
+
+function renderKnockout(){
+  const names={R16:'Round of 16',QF:'Quarter Finals',SF:'Semi Finals',BRONZE:'🥉 3rd Place Playoff',FINAL:'⚽ Final'};
+  const resolved = resolveBracket();
+
+  // header row
+  const plHeads = PL.map(pl=>`<th class="c" style="color:${CLR[pl]}"><div class="plr-hd">${pl}<small>✏️</small></div></th>`).join('');
+  document.getElementById('ktbl-head').innerHTML =
+    `<th>Stage</th><th>Home</th><th class="c">Actual score</th><th>Away</th>${plHeads}`;
+
+  let cur='',rows='';
+  KO_DEFAULT.forEach(m=>{
+    if(m.stage!==cur){ rows+=`<tr class="grp-sep"><td colspan="${4+PL.length}">${names[m.stage]||m.stage}</td></tr>`; cur=m.stage; }
+    const r = resolved[m.id];
+    const home = r.home || slotLabel(m.home);
+    const away = r.away || slotLabel(m.away);
+    const homeKnown = !!r.home, awayKnown = !!r.away;
+    const a=S.actual[m.id]||['',''];
+    const p=getKPts(m.id,a[0],a[1],a[2]);
+    const f0=a[0]!==''?' filled':'',f1=a[1]!==''?' filled':'';
+    const isDraw = a[0]!=='' && a[1]!=='' && Number(a[0])===Number(a[1]);
+    const actPen = a[2]||'';
+    const penAdminRow = isDraw
+      ? `<div class="pen-admin-row">
+          <select class="bonus-act-in" style="padding:2px 4px;font-size:10px;width:100%" onchange="setActualPen('${m.id}',this.value)">
+            <option value="">Who won on pens?</option>
+            <option value="H" ${actPen==='H'?'selected':''}>${home||'Home'}</option>
+            <option value="A" ${actPen==='A'?'selected':''}>${away||'Away'}</option>
+          </select>
+        </div>`
+      : '';
+    rows+=`<tr>
+      <td style="font-size:11px;color:var(--muted);white-space:nowrap">${m.id}<br>${m.date}</td>
+      <td class="tname"${homeKnown?'':' style="color:var(--muted);font-style:italic"'}>${home}</td>
+      <td><div class="sw">
+        <input class="sin${f0}" type="number" min="0" max="20" value="${a[0]}" placeholder="?" id="ka${m.id}h"
+          onchange="setActual('${m.id}',this.value,document.getElementById('ka${m.id}a').value)">
+        <span class="dash">–</span>
+        <input class="sin${f1}" type="number" min="0" max="20" value="${a[1]}" placeholder="?" id="ka${m.id}a"
+          onchange="setActual('${m.id}',document.getElementById('ka${m.id}h').value,this.value)">
+      </div>${penAdminRow}</td>
+      <td class="tname"${awayKnown?'':' style="color:var(--muted);font-style:italic"'}>${away}</td>
+      ${PL.map(pl=>predCell(m.id,pl,p[pl],home,away)).join('')}
+    </tr>`;
+  });
+  document.getElementById('ktbody').innerHTML=rows;
+  renderR32();
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER PROGRESSION
+// ═══════════════════════════════════════════════════
+function renderProg(){
+  let html='';
+  PROG_DEFAULT.forEach((d,i)=>{
+    html+=`<div class="card prog-stage-block" style="margin-bottom:0;border-radius:0;border-left:none;border-right:none;border-top:none;">
+      <div class="prog-stage-hd">
+        <span class="prog-stage-name">${d.stage}</span>
+        <span class="prog-pts-badge">${d.pts} pt${d.pts>1?'s':''} / team</span>
+      </div>
+      <div class="prog-cols">`;
+
+    PL.forEach(pl=>{
+      const teams=S.progTeams[i][pl]||[];
+      const hits=new Set(S.progHitsRaw[i][pl]||[]);
+      const earnedPts=hits.size*d.pts;
+      html+=`<div>
+        <div class="prog-col-hd">
+          <span style="color:${CLR[pl]}">${pl}</span>${earnedPts>0?`<span class="prog-col-pts" style="color:${CLR[pl]}">+${earnedPts}</span>`:''}
+        </div>
+        <div class="prog-teams-wrap" id="prog-teams-${i}-${pl}">`;
+      teams.forEach(team=>{
+        const hit=hits.has(team);
+        const style = hit
+          ? `background:${hexToRgba(CLR[pl],0.22)};border-color:${CLR[pl]};color:${CLR[pl]}`
+          : '';
+        html+=`<div class="tpill" style="${style}" onclick="toggleProgHit(${i},'${pl}','${team}')">
+          ${hit?'<span class="check">✅</span>':''}${team}
+        </div>`;
+      });
+      html+=`</div>
+        <div class="prog-add-row">
+          <input class="prog-add-in" type="text" placeholder="Add team…" id="prog-add-in-${i}-${pl}">
+          <button class="prog-add-btn" onclick="addProgTeam(${i},'${pl}')">+ Add</button>
+        </div>
+      </div>`;
+    });
+
+    html+=`</div></div>`;
+  });
+
+  const pt=progTotals();
+  document.getElementById('prog-blocks').innerHTML=
+    `<div class="card" style="overflow:hidden">${html}</div>`;
+
+  document.getElementById('prog-totals').innerHTML=
+    PL.map(pl=>`<div class="prog-total-item" style="color:${CLR[pl]}">${pl}: <span style="font-family:'Roboto Mono',monospace">${pt[pl]} pts</span></div>`).join('')+
+    `<div class="prog-total-item" style="color:var(--gold)">Total awarded: ${Object.values(pt).reduce((a,b)=>a+b,0)} pts</div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER BONUS
+// ═══════════════════════════════════════════════════
+function renderBonus(){
+  document.getElementById('bonus-list').innerHTML=BONUS_DEFAULT.map((b,i)=>{
+    const actual=(S.bonusActual[i]||'').trim().toLowerCase();
+    return `<div class="bonus-item">
+      <div class="bonus-top">
+        <div class="bonus-lbl">${b.label}</div>
+        <div class="bonus-pts-note">+5 pts each</div>
+      </div>
+      <div class="bonus-cols">
+        ${PL.map(pl=>{
+          const match=actual&&actual===(b.guess[pl]||'').trim().toLowerCase();
+          return `<div class="bonus-guess-card ${actual?(match?'hit':'miss'):''}">
+            <div class="bonus-plr" style="color:${CLR[pl]}">${pl}</div>
+            <div class="bonus-val">${b.guess[pl]}</div>
+            <div class="bonus-status">${actual?(match?'✅ +5 pts':'✗ 0 pts'):''}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="bonus-act-row">
+        <span style="font-size:13px;color:var(--dim);min-width:90px">Actual answer:</span>
+        <input class="bonus-act-in" type="text" placeholder="Type the real answer…"
+          value="${S.bonusActual[i]||''}" onchange="setBonusActual(${i},this.value)">
+      </div>
+    </div>`;
+  }).join('');
+}
+function setBonusActual(i,v){
+  if(!requireAdmin()){ renderBonus(); return; }
+  S.bonusActual[i]=v; renderBonus(); renderLB(); autoSave();
+}
+
+// ═══════════════════════════════════════════════════
+// TAB / INIT
+// ═══════════════════════════════════════════════════
+function showTab(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('panel-'+id).classList.add('on');
+  const idx={lb:0,ko:1,prog:2,bonus:3}[id];
+  document.querySelectorAll('.tab')[idx].classList.add('on');
+}
+function renderAll(){ renderLB(); renderKnockout(); renderProg(); renderBonus(); }
+
+updateAdminBtn();
+initialLoad();
+</script>
+</body>
+</html>
